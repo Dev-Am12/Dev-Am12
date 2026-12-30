@@ -1,0 +1,28 @@
+name: Update profile cards
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # 00:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: profile-cards
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/cards.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit only if a card changed
+        run: |
+          git add assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update profile cards"
+          git push
